@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Inner Passion</title>
+  <style>
+    body{font-family:Georgia,serif;background:#f7f3ef;color:#1f1b18;margin:0;padding:20px}
+    .container{max-width:900px;margin:0 auto}
+    header{display:flex;justify-content:space-between;align-items:center}
+    .btn{background:#8b0000;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none}
+    .product{background:#fff;padding:12px;border-radius:8px;margin:12px 0;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    pre{background:#fff;padding:12px;border-radius:8px;overflow:auto}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header><h1>INNER PASSION</h1><div><a class="btn" href="#catalog">Catalog</a></div></header>
+    <p><em>Time Dissolves. Passion Remains.</em></p>
+
+    <section id="catalog">
+      <h2>Catalog</h2>
+      <div id="products">Loading products...</div>
+    </section>
+
+    <section id="checkout">
+      <h2>Place Test Order</h2>
+      <p>This will POST to <code>/api/orders</code> (server).</p>
+      <button id="testOrder" class="btn">Send Test Order</button>
+      <h3>Response</h3>
+      <pre id="orderResp">-</pre>
+    </section>
+
+    <section id="ai">
+      <h2>AI Admin (test)</h2>
+      <textarea id="prompt" style="width:100%;height:100px">Create a luxury perfume ad for a wedding evening.</textarea>
+      <p><button id="runAi" class="btn">Run AI</button></p>
+      <h3>AI result</h3>
+      <pre id="aiResp">-</pre>
+    </section>
+  </div>
+
+<script>
+async function loadProducts(){
+  try{
+    const res = await fetch('/api/products');
+    const data = await res.json();
+    const el = document.getElementById('products');
+    el.innerHTML = '';
+    data.forEach(p=>{
+      const d = document.createElement('div');
+      d.className='product';
+      d.innerHTML = `<h3>${p.name} - $${p.price}</h3><p>${p.description}</p>`;
+      el.appendChild(d);
+    });
+  }catch(e){
+    document.getElementById('products').innerText = 'Failed to load products: '+e;
+  }
+}
+
+document.getElementById('testOrder').addEventListener('click', async ()=>{
+  const payload = {
+    items:[{id:'p1',name:'Amber Noir',price:150,qty:1}],
+    total:150,
+    address:{line1:'123 Beach Rd',city:'Phuket',country:'Thailand'},
+    userEmail:'customer@example.com',
+    incognito:false
+  };
+  const out = document.getElementById('orderResp');
+  out.innerText='Sending...';
+  try{
+    const r = await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const j = await r.json();
+    out.innerText = JSON.stringify(j,null,2);
+  }catch(e){ out.innerText = 'Error: '+e; }
+});
+
+document.getElementById('runAi').addEventListener('click', async ()=>{
+  const prompt = document.getElementById('prompt').value;
+  const out = document.getElementById('aiResp');
+  out.innerText='Sending...';
+  try{
+    const r = await fetch('/api/ai-perfume',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+    const j = await r.json();
+    out.innerText = JSON.stringify(j,null,2);
+  }catch(e){ out.innerText = 'Error: '+e; }
+});
+
+loadProducts();
+</script>
+</body>
+</html>
